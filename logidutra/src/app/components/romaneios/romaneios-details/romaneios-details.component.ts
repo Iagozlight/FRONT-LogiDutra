@@ -12,6 +12,7 @@ import { ClienteService } from '../../../services/cliente.service';
 import { RomaneioService, RomaneiosRequestDTO } from '../../../services/romaneio.service';
 import { UsuarioService } from '../../../services/usuario-service.service';
 import { VeiculoHttpService } from '../../../services/veiculo-http.service';
+import { Entregas } from '../../../models/entregas';
 
 interface ClienteRomaneio {
   dados: cliente;
@@ -119,6 +120,7 @@ export class RomaneiosDetailsComponent {
   }
 
   adicionarProdutoCliente(clienteAtual: ClienteRomaneio): void {
+    console.log("Estive aqui");
     const formulario = this.formularioProduto(clienteAtual.dados.id);
     const nome = formulario.nome.trim();
     const quantidade = Math.floor(Number(formulario.quantidade));
@@ -205,8 +207,10 @@ export class RomaneiosDetailsComponent {
       data: this.formatarDataParaBackend(this.dataFormulario),
       veiculoId: Number(this.veiculo.id),
       usuarioId: Number(this.motoristaId),
-      clienteId: clienteIds,
-      produtoId: []
+      entregas: this.clientesPendentes.map(clienteAtual => ({
+        cliente: { id: Number(clienteAtual.dados.id) },
+        produtos: clienteAtual.produtos
+      }))
     };
 
     this.salvando = true;

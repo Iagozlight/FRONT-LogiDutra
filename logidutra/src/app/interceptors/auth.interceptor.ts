@@ -7,7 +7,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => { //recebe a re
   const authService = inject(AuthService);
   const token = authService.token;//busca o token armazenado no AuthService
 
-  if (!token) {
+  if (!token || req.url.startsWith('https://cobweb-unfunded-goatskin.ngrok-free.dev')) {
     return next(req);
   }
 

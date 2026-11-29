@@ -9,7 +9,7 @@ import { Observable } from 'rxjs';
 export class VroomService {
   coordenadas:[number, number] = [0, 0];
 
-  private readonly API = "http://localhost:3000/";
+  private readonly API = "https://cobweb-unfunded-goatskin.ngrok-free.dev/";
   private readonly http = inject(HttpClient);
 
   getRotaOtimizada(rota:Rota):Observable<any>{
