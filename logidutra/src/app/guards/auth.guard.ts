@@ -15,5 +15,11 @@ export const adminGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  return authService.ehAdmin ? true : router.createUrlTree(['/usuario/romaneios']);
+  if (!authService.estaAutenticado) {
+    return router.createUrlTree(['/login']);
+  }
+
+  return authService.ehAdmin
+    ? true
+    : router.createUrlTree(['/usuario/romaneios']);
 };
