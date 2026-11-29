@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { cliente } from '../models/cliente';
@@ -23,44 +23,69 @@ export class ClienteService {
     );
   }
 
-  create(novoCliente: cliente, usuarioLogadoId: number): Observable<cliente> {
-    const params = new HttpParams().set('usuarioLogadoId', usuarioLogadoId);
+  create(novoCliente: cliente): Observable<cliente> {
     const payload = this.prepararPayloadParaSalvar(novoCliente);
 
-    return this.http.post<cliente>(this.API, payload, { params }).pipe(
+    return this.http.post<cliente>(this.API, payload).pipe(
       map(c => this.normalizarCliente(c))
     );
   }
 
-  update(id: number, clienteObj: cliente, usuarioLogadoId: number): Observable<cliente> {
-    const params = new HttpParams()
-      .set('id', id)
-      .set('usuarioLogadoId', usuarioLogadoId);
-
-    return this.http.put<cliente>(this.API, clienteObj, { params }).pipe(
+  update(id: number, clienteObj: cliente): Observable<cliente> {
+    const payload = this.prepararPayloadParaSalvar(clienteObj);
+    return this.http.put<cliente>(`${this.API}/${id}`, payload).pipe(
       map(c => this.normalizarCliente(c))
     );
   }
 
-  updateParcial(id: number, clienteObj: Partial<cliente>, usuarioLogadoId: number): Observable<cliente> {
-    const params = new HttpParams()
-      .set('id', id)
-      .set('usuarioLogadoId', usuarioLogadoId);
-
-    return this.http.patch<cliente>(this.API, clienteObj, { params }).pipe(
+  updateParcial(id: number, clienteObj: Partial<cliente>): Observable<cliente> {
+    const payload = this.prepararPayloadParaSalvar(clienteObj);
+    return this.http.patch<cliente>(`${this.API}/${id}`, payload).pipe(
       map(c => this.normalizarCliente(c))
     );
   }
 
-  delete(id: number, usuarioLogadoId: number): Observable<void> {
-    const params = new HttpParams().set('usuarioLogadoId', usuarioLogadoId);
-    return this.http.delete<void>(`${this.API}/${id}`, { params });
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.API}/${id}`);
   }
 
-  private prepararPayloadParaSalvar(c: cliente): Partial<cliente> {
-    const { id, ...resto } = c;
-    // Se o ID for <= 0, removemos o campo para a API gerar a chave primária no banco
-    return id && id > 0 ? c : resto;
+  formatarCpf(valor: string): string {
+    const digitos = (valor || '').replace(/\D/g, '').slice(0, 11);
+    if (digitos.length > 9) {
+      return `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6, 9)}-${digitos.slice(9)}`;
+    }
+    if (digitos.length > 6) {
+      return `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6)}`;
+    }
+    if (digitos.length > 3) {
+      return `${digitos.slice(0, 3)}.${digitos.slice(3)}`;
+    }
+    return digitos;
+  }
+
+  formatarCep(valor: string): string {
+    const digitos = (valor || '').replace(/\D/g, '').slice(0, 8);
+    return digitos.length > 5 ? `${digitos.slice(0, 5)}-${digitos.slice(5)}` : digitos;
+  }
+
+  formatarTelefone(valor: string): string {
+    const digitos = (valor || '').replace(/\D/g, '').slice(0, 11);
+    if (digitos.length === 11) {
+      return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
+    }
+    if (digitos.length === 10) {
+      return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 6)}-${digitos.slice(6)}`;
+    }
+    return digitos;
+  }
+
+  private prepararPayloadParaSalvar(c: Partial<cliente>): Partial<Pick<cliente, 'nome' | 'cpf' | 'telefone' | 'cep'>> {
+    const payload: Partial<Pick<cliente, 'nome' | 'cpf' | 'telefone' | 'cep'>> = {};
+    if (c.nome !== undefined) payload.nome = c.nome;
+    if (c.cpf !== undefined) payload.cpf = this.formatarCpf(c.cpf);
+    if (c.telefone !== undefined) payload.telefone = c.telefone;
+    if (c.cep !== undefined) payload.cep = c.cep.replace(/\D/g, '');
+    return payload;
   }
 
   private normalizarCliente(c: Partial<cliente>): cliente {
