@@ -9,14 +9,14 @@ export class cliente {
     cidade!: string;
 
     constructor(
-        id: number,
-        nome: string,
-        cpf: string,
-        telefone: string,
-        cep: string,
-        logradouro: string,
-        bairro: string,
-        cidade: string
+        id: number = 0,
+        nome: string = '',
+        cpf: string = '',
+        telefone: string = '',
+        cep: string = '',
+        logradouro: string = '',
+        bairro: string = '',
+        cidade: string = ''
     ) {
         this.id = id;
         this.nome = nome;

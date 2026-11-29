@@ -39,7 +39,7 @@ export class UsuarioService {
     return this.http.put<usuario>(this.API, usuario, { params });
   }
 
-  updateParcial(id: number, usuario: usuario, usuarioLogadoId: number): Observable<usuario> {
+  updateParcial(id: number, usuario: Partial<usuario>, usuarioLogadoId: number): Observable<usuario> {
     const params = new HttpParams()
       .set('id', id)
       .set('usuarioLogadoId', usuarioLogadoId);
