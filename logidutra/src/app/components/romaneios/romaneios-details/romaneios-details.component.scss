@@ -146,23 +146,6 @@
     }
 }
 
-.btn-adicionar-cliente {
-    width: 100%;
-    padding: 8px 12px;
-    border: 1px dashed #8a5a2d;
-    color: #6f4724;
-    background-color: #f8ead9;
-    border-radius: 6px;
-    font-weight: 600;
-    font-size: 14px;
-    transition: all 0.2s;
-
-    &:hover {
-        background-color: #f1dcc1;
-        border-color: #6f4724;
-    }
-}
-
 .btn-remover-cliente {
     padding: 4px 10px;
     border: 1px solid #d7aaa8;
@@ -184,43 +167,12 @@
     font-weight: 600;
 }
 
-.tag-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 6px;
-}
-
 .quantidade-input {
     max-width: 80px;
 }
 
-.tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    border-radius: 6px;
-    background-color: #e3c9aa;
-    color: #482a12;
-    font-size: 13px;
-    font-weight: 500;
-
-    button {
-        border: 0;
-        padding: 0;
-        background: transparent;
-        color: #842f2d;
-        font-size: 16px;
-        font-weight: bold;
-        line-height: 1;
-        cursor: pointer;
-        margin-left: 4px;
-
-        &:hover {
-            color: #b00020;
-        }
-    }
+.cliente-romaneio-item {
+    border-color: #e3c9aa !important;
 }
 
 .clientes-lista {

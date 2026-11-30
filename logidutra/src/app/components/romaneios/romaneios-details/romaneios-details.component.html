@@ -25,79 +25,85 @@
 
                     <div class="cliente-card mb-4">
                         <div class="cliente-card-header">
-                            <h4>Cadastro do Cliente</h4>
+                            <h4>Clientes do Romaneio</h4>
                         </div>
 
-                        <div class="row g-2 mb-3">
-                            <div class="col-md-6">
-                                <label class="form-label" for="clienteNome">Nome</label>
-                                <input id="clienteNome" class="form-control" type="text" [(ngModel)]="clienteEmCadastro.nome" placeholder="Nome completo" />
+                        @if (clientesDisponiveis.length === 0) {
+                            <div class="alert alert-info">
+                                Nenhum cliente cadastrado. Cadastre em
+                                <a routerLink="/admin/cadastros/clientes">Cadastros &gt; Clientes</a>.
                             </div>
-                            <div class="col-md-6">
-                                <label class="form-label" for="clienteTelefone">Telefone</label>
-                                <input id="clienteTelefone" class="form-control" type="tel" [(ngModel)]="clienteEmCadastro.telefone" placeholder="(00) 00000-0000" />
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label" for="clienteCpf">CPF</label>
-                                <input id="clienteCpf" class="form-control" type="text" [(ngModel)]="clienteEmCadastro.cpf" placeholder="000.000.000-00" />
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label" for="clienteCep">CEP</label>
-                                <input id="clienteCep" class="form-control" type="text" [(ngModel)]="clienteEmCadastro.cep" (input)="buscarCep()" placeholder="00000-000" />
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label" for="clienteLogradouro">Logradouro</label>
-                                <input id="clienteLogradouro" class="form-control" type="text" [(ngModel)]="clienteEmCadastro.logradouro" placeholder="Rua, Avenida..." />
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label" for="clienteBairro">Bairro</label>
-                                <input id="clienteBairro" class="form-control" type="text" [(ngModel)]="clienteEmCadastro.bairro" />
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label" for="clienteCidade">Cidade</label>
-                                <input id="clienteCidade" class="form-control" type="text" [(ngModel)]="clienteEmCadastro.cidade" />
-                            </div>
-                        </div>
-
-                        <div class="field-group mb-3">
-                            <label class="form-label">Produtos do Cliente</label>
-                            <div class="input-group mb-2">
-                                <input class="form-control" type="text" [(ngModel)]="nomeProdutoCliente" placeholder="Nome do produto" (keyup.enter)="adicionarProdutoCliente()" />
-                                <input class="form-control quantidade-input" type="number" min="1" step="1" [(ngModel)]="quantidadeProdutoCliente" placeholder="Qtd" />
-                                <button type="button" class="btn btn-outline-secondary" (click)="adicionarProdutoCliente()">Adicionar</button>
-                            </div>
-
-                            <div class="tag-list">
-                                @for (produto of clienteEmCadastro.produtos; track $index) {
-                                    <span class="tag">
-                                        {{ produto.nome }} ({{ produto.quantidade }}x)
-                                        <button type="button" (click)="removerProdutoCliente($index)" aria-label="Remover produto">&times;</button>
-                                    </span>
-                                } @empty {
-                                    <small class="text-muted italic">Nenhum produto adicionado para este cliente.</small>
+                        } @else {
+                            <label class="form-label" for="clienteSelecionado">Adicionar cliente</label>
+                            <select
+                                id="clienteSelecionado"
+                                class="form-select mb-3"
+                                [ngModel]="clienteSelecionadoId"
+                                (ngModelChange)="adicionarClienteSelecionado($event)"
+                            >
+                                <option [ngValue]="null">Selecione um cliente</option>
+                                @for (clienteDisponivel of clientesParaAdicionar; track clienteDisponivel.id) {
+                                    <option [ngValue]="clienteDisponivel.id">
+                                        {{ clienteDisponivel.nome }} — {{ clienteDisponivel.cpf }}
+                                    </option>
                                 }
-                            </div>
-                        </div>
-
-                        <button type="button" class="btn btn-adicionar-cliente mb-3" (click)="adicionarCliente()">
-                            + Adicionar Cliente à Lista
-                        </button>
+                            </select>
+                        }
 
                         <div class="clientes-lista">
-                            @for (cliente of clientesPendentes; track $index) {
-                                <div class="list-group-item d-flex justify-content-between align-items-center rounded p-2 bg-white border">
-                                    <div>
-                                        <div class="fw-bold text-dark">{{ cliente.dados.nome }}</div>
-                                        <small class="text-muted">{{ cliente.dados.telefone }} • {{ cliente.dados.cidade }} • {{ cliente.produtos.length }} item(ns)</small>
-                                    </div>
-                                    <div class="d-flex gap-2">
-                                        <button type="button" class="btn btn-outline-primary btn-sm rounded" (click)="editarCliente($index)">
-                                            Editar
-                                        </button>
-                                        <button type="button" class="btn btn-remover-cliente rounded" (click)="removerCliente($index)">
+                            @for (clienteAtual of clientesPendentes; track clienteAtual.dados.id; let indice = $index) {
+                                <div class="cliente-romaneio-item rounded p-3 bg-white border">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <div>
+                                            <div class="fw-bold text-dark">{{ clienteAtual.dados.nome }}</div>
+                                            <small class="text-muted">
+                                                {{ enderecoResumido(clienteAtual.dados) || 'Endereço não informado' }}
+                                                • {{ clienteAtual.produtos.length }} item(ns)
+                                            </small>
+                                        </div>
+                                        <button type="button" class="btn btn-remover-cliente rounded" (click)="removerCliente(indice)">
                                             Remover
                                         </button>
                                     </div>
+
+                                    <div class="input-group input-group-sm mt-3">
+                                        <input
+                                            class="form-control"
+                                            type="text"
+                                            [(ngModel)]="produtoFormularios[clienteAtual.dados.id].nome"
+                                            placeholder="Nome do produto"
+                                            (keyup.enter)="adicionarProdutoCliente(clienteAtual)"
+                                        />
+                                        <input
+                                            class="form-control quantidade-input"
+                                            type="number"
+                                            min="1"
+                                            step="1"
+                                            [(ngModel)]="produtoFormularios[clienteAtual.dados.id].quantidade"
+                                            aria-label="Quantidade"
+                                        />
+                                        <button type="button" class="btn btn-outline-secondary" (click)="adicionarProdutoCliente(clienteAtual)">
+                                            Adicionar produto
+                                        </button>
+                                    </div>
+
+                                    <ul class="list-group list-group-flush mt-2">
+                                        @for (produto of clienteAtual.produtos; track $index) {
+                                            <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-1">
+                                                {{ produto.nome }} ({{ produto.quantidade }}x)
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    (click)="removerProdutoCliente(clienteAtual, $index)"
+                                                    aria-label="Remover produto"
+                                                >
+                                                    Remover
+                                                </button>
+                                            </li>
+                                        } @empty {
+                                            <li class="list-group-item px-0 py-1 text-muted">Nenhum produto adicionado para este cliente.</li>
+                                        }
+                                    </ul>
                                 </div>
                             } @empty {
                                 <small class="text-muted text-center d-block">Nenhum cliente na fila do romaneio.</small>

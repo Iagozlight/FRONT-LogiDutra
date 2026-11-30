@@ -18,6 +18,7 @@
                                 <tr>
                                     <th scope="col">Id</th>
                                     <th scope="col">Nome</th>
+                                    <th scope="col">Login</th>
                                     <th scope="col">Idade</th>
                                     <th scope="col">Perfil (Role)</th>
                                     <th scope="col">Status Operacional</th>
@@ -29,6 +30,7 @@
                                     <tr>
                                         <th scope="row">{{ usuario.id }}</th>
                                         <td>{{ usuario.nome }}</td>
+                                        <td>{{ usuario.login || '-' }}</td>
                                         <td>{{ usuario.idade }}</td>
                                         <td>{{ usuario.role }}</td>
                                         <td>{{ traduzirStatus(usuario.status) }}</td>
@@ -77,7 +79,10 @@
             </div>
             <div class="modal-custom-body">
                 <label class="form-label" for="modalUsuarioNome">Nome</label>
-                <input id="modalUsuarioNome" class="form-control mb-3" type="text" [(ngModel)]="usuarioEmCadastro.nome" />
+                <input id="modalUsuarioNome" class="form-control mb-3" type="text" [(ngModel)]="usuarioEmCadastro.nome" (ngModelChange)="sugerirLogin()" />
+
+                <label class="form-label" for="modalUsuarioLogin">Login</label>
+                <input id="modalUsuarioLogin" class="form-control mb-3" type="text" [(ngModel)]="usuarioEmCadastro.login" (ngModelChange)="loginEditadoManualmente = true" />
 
                 <label class="form-label" for="modalUsuarioSenha">
                     Senha {{ modoEdicao ? '(preencha apenas se quiser alterar)' : '' }}

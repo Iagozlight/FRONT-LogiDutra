@@ -3,6 +3,14 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { usuario } from '../models/usuarios';
 
+//interfaace que define os dados que o backend retorna quando fazer login
+//incluindo o token JWT e informações do usuário
+export interface LoginResponse {
+  token: string;
+  id: number;
+  nome: string;
+  role: string;
+}
 @Injectable({
   providedIn: 'root'
 })
@@ -31,18 +39,23 @@ export class UsuarioService {
     return this.http.put<usuario>(this.API, usuario, { params });
   }
 
-  updateParcial(id: number, usuario: usuario, usuarioLogadoId: number): Observable<usuario> {
+  updateParcial(id: number, usuario: Partial<usuario>, usuarioLogadoId: number): Observable<usuario> {
     const params = new HttpParams()
       .set('id', id)
       .set('usuarioLogadoId', usuarioLogadoId);
     return this.http.patch<usuario>(this.API, usuario, { params });
   }
 
-  login(nome: string, senha: string): Observable<usuario> {
-  const params = new HttpParams().set('nome', nome).set('senha', senha);
-  return this.http.get<usuario>(`${this.API}/login`, { params });
 
-  }
+login(nome: string, senha: string): Observable<LoginResponse> {
+  return this.http.post<LoginResponse>(
+    'http://localhost:8080/auth/login',
+    {
+      login: nome,
+      senha: senha
+    }
+  );
+}
 
   redefinirSenha(nome: string, novaSenha: string): Observable<void> {
   const params = new HttpParams()

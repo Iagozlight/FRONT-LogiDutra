@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
@@ -27,6 +28,7 @@ export class UsuariosComponent {
   usuarioEmCadastro = new usuario();
   modalAberto = false;
   modoEdicao = false;
+  loginEditadoManualmente = false;
 
   constructor() {
     this.carregarUsuarios();
@@ -44,13 +46,16 @@ export class UsuariosComponent {
     this.usuarioService.listAll().subscribe({
       next: (usuarios) => {
         this.usuarios = usuarios;
+        if (this.paginaAtual > this.totalPaginas) {
+          this.paginaAtual = this.totalPaginas;
+        }
       },
       error: (erro) => {
-        console.error('Erro ao carregar usuários:', erro);
+        console.error('Erro ao carregar usuários:', erro.status, erro);
         Swal.fire({
           icon: 'error',
           title: 'Erro!',
-          text: 'Não foi possível carregar os usuários.'
+          text: this.mensagemDeErro(erro, 'Não foi possível carregar os usuários.')
         });
       }
     });
@@ -90,12 +95,14 @@ export class UsuariosComponent {
 
   abrirModal(): void {
     this.modoEdicao = false;
+    this.loginEditadoManualmente = false;
     this.usuarioEmCadastro = new usuario();
     this.modalAberto = true;
   }
 
   abrirModalEdicao(usuarioParaEditar: usuario): void {
     this.modoEdicao = true;
+    this.loginEditadoManualmente = true;
     // Cria uma cópia dos dados para não alterar a tabela antes de salvar
     this.usuarioEmCadastro = new usuario(
       usuarioParaEditar.id,
@@ -105,7 +112,22 @@ export class UsuariosComponent {
       usuarioParaEditar.role,
       usuarioParaEditar.status
     );
+    this.usuarioEmCadastro.login = usuarioParaEditar.login ?? '';
     this.modalAberto = true;
+  }
+
+  sugerirLogin(): void {
+    if (this.modoEdicao || this.loginEditadoManualmente) {
+      return;
+    }
+
+    this.usuarioEmCadastro.login = this.usuarioEmCadastro.nome
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .replace(/\s+/g, '.')
+      .replace(/[^a-z0-9.]/g, '');
   }
 
   fecharModal(): void {
@@ -113,11 +135,11 @@ export class UsuariosComponent {
   }
 
   salvar(): void {
-    if (!this.usuarioEmCadastro.nome.trim() || !this.usuarioEmCadastro.role) {
+    if (!this.usuarioEmCadastro.nome.trim() || !this.usuarioEmCadastro.login.trim() || !this.usuarioEmCadastro.role) {
       Swal.fire({
         icon: 'warning',
         title: 'Campos obrigatórios',
-        text: 'Preencha o nome e a role!'
+        text: 'Preencha nome, login e role!'
       });
       return;
     }
@@ -143,9 +165,18 @@ export class UsuariosComponent {
     }
 
     if (this.modoEdicao) {
-      // Edição (PUT)
+      const usuarioAtualizado: Partial<usuario> = {
+        nome: this.usuarioEmCadastro.nome.trim(),
+        login: this.usuarioEmCadastro.login.trim(),
+        idade: this.usuarioEmCadastro.idade,
+        role: this.usuarioEmCadastro.role
+      };
+      if (this.usuarioEmCadastro.senha) {
+        usuarioAtualizado.senha = this.usuarioEmCadastro.senha;
+      }
+
       this.usuarioService
-        .update(this.usuarioEmCadastro.id, this.usuarioEmCadastro, usuarioLogado.id)
+        .updateParcial(this.usuarioEmCadastro.id, usuarioAtualizado, usuarioLogado.id)
         .subscribe({
           next: () => {
             this.modalAberto = false;
@@ -159,11 +190,11 @@ export class UsuariosComponent {
             });
           },
           error: (erro) => {
-            console.error('Erro ao atualizar usuário:', erro);
+            console.error('Erro ao atualizar usuário:', erro.status, erro);
             Swal.fire({
               icon: 'error',
               title: 'Erro',
-              text: erro?.error?.message || 'Não foi possível atualizar o usuário.'
+              text: this.mensagemDeErro(erro, 'Não foi possível atualizar o usuário.')
             });
           }
         });
@@ -176,6 +207,7 @@ export class UsuariosComponent {
         this.usuarioEmCadastro.idade,
         this.usuarioEmCadastro.role
       );
+      novoUsuario.login = this.usuarioEmCadastro.login.trim();
 
       this.usuarioService
         .create(novoUsuario, usuarioLogado.id)
@@ -192,11 +224,11 @@ export class UsuariosComponent {
             });
           },
           error: (erro) => {
-            console.error('Erro ao cadastrar usuário:', erro);
+            console.error('Erro ao cadastrar usuário:', erro.status, erro);
             Swal.fire({
               icon: 'error',
               title: 'Erro',
-              text: erro?.error?.message || 'Não foi possível cadastrar o usuário.'
+              text: this.mensagemDeErro(erro, 'Não foi possível cadastrar o usuário.')
             });
           }
         });
@@ -247,15 +279,32 @@ export class UsuariosComponent {
             });
           },
           error: (erro) => {
-            console.error('Erro ao excluir usuário:', erro);
+            console.error('Erro ao excluir usuário:', erro.status, erro);
             Swal.fire({
               icon: 'error',
               title: 'Erro!',
-              text: erro?.error?.message || 'Não foi possível excluir o usuário.'
+              text: this.mensagemDeErro(erro, 'Não foi possível excluir o usuário.')
             });
           }
         });
       }
     });
+  }
+
+  private mensagemDeErro(erro: HttpErrorResponse, padrao: string): string {
+    switch (erro.status) {
+      case 0:
+        return 'Não foi possível conectar ao servidor.';
+      case 401:
+        return 'Sessão expirada. Faça login novamente.';
+      case 403:
+        return 'Você não tem permissão para esta ação.';
+      case 409:
+        return erro?.error?.message || 'Já existe um usuário com esse nome ou login.';
+      case 400:
+        return erro?.error?.message || 'Dados inválidos. Verifique os campos.';
+      default:
+        return erro?.error?.message || padrao;
+    }
   }
 }

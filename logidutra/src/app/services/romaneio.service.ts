@@ -2,14 +2,19 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { Romaneio } from '../models/romaneio';
+import { cliente } from '../models/cliente';
+import { produto } from '../models/produto';
+import { Entregas } from '../models/entregas';
 
 export interface RomaneiosRequestDTO {
   id?: number;
   data: string;
   veiculoId: number;
   usuarioId: number;
-  clienteId: number[];
-  produtoId?: number[];
+  entregas: {
+    cliente: { id: number };
+    produtos: { nome: string; quantidade: number }[];
+  }[];
 }
 
 @Injectable({
@@ -21,35 +26,25 @@ export class RomaneioService {
   private readonly http = inject(HttpClient);
 
   listAll(): Observable<Romaneio[]> {
-    return this.http.get<any[]>(this.API).pipe(
-      map(romaneios => (Array.isArray(romaneios) ? romaneios : []).map(r => this.normalizarRomaneio(r)))
-    );
+    return this.http.get<any[]>(this.API);
   }
 
   findById(id: number): Observable<Romaneio> {
-    return this.http.get<any>(`${this.API}/buscar/${id}`).pipe(
-      map(r => this.normalizarRomaneio(r))
-    );
+    return this.http.get<any>(`${this.API}/buscar/${id}`);
   }
 
   create(dto: RomaneiosRequestDTO): Observable<Romaneio> {
-    return this.http.post<any>(`${this.API}/salvar`, dto).pipe(
-      map(romaneioCriado => this.normalizarRomaneio(romaneioCriado))
-    );
+    return this.http.post<any>(`${this.API}/salvar`, dto);
   }
 
   update(id: number, dto: RomaneiosRequestDTO): Observable<Romaneio> {
     const params = new HttpParams().set('id', id);
-    return this.http.put<any>(`${this.API}/atualizar`, dto, { params }).pipe(
-      map(romaneioAtualizado => this.normalizarRomaneio(romaneioAtualizado))
-    );
+    return this.http.put<any>(`${this.API}/atualizar`, dto, { params });
   }
 
   updateParcial(id: number, dto: Partial<RomaneiosRequestDTO>): Observable<Romaneio> {
     const params = new HttpParams().set('id', id);
-    return this.http.patch<any>(`${this.API}/atualizar`, dto, { params }).pipe(
-      map(romaneioAtualizado => this.normalizarRomaneio(romaneioAtualizado))
-    );
+    return this.http.patch<any>(`${this.API}/atualizar`, dto, { params });
   }
 
   delete(id: number): Observable<void> {
@@ -65,17 +60,6 @@ export class RomaneioService {
     const ano = d.getFullYear();
     return `${dia}/${mes}/${ano}`;
   }
-
-  private normalizarRomaneio(r: any): Romaneio {
-  return new Romaneio(
-    Number(r?.id) || 0,
-    r?.data ? this.converterDataJavaParaJS(r.data) : new Date(),
-    Array.isArray(r?.produtoList) ? r.produtoList : (Array.isArray(r?.produtos) ? r.produtos : []),
-    r?.veiculo || null,
-    r?.motorista || null,
-    Array.isArray(r?.clientes) ? r.clientes : []
-  );
-}
 
   private converterDataJavaParaJS(dataStr: string): Date {
     if (typeof dataStr === 'string' && dataStr.includes('/')) {

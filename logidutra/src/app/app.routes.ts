@@ -6,6 +6,7 @@ import { RecuperarSenhaComponent } from './components/layout/recuperar-senha/rec
 import { TelaPrincipalComponent } from './components/layout/tela-principal/tela-principal.component';
 import { UsuariosComponent } from './components/cadastros/usuarios/usuarios.component';
 import { VeiculosComponent } from './components/cadastros/veiculos/veiculos.component';
+import { ClientesComponent } from './components/cadastros/clientes/clientes.component';
 import { RomaneioTelaPrincipalComponent } from './components/romaneios/romaneio-tela-principal/romaneio-tela-principal.component';
 import { adminGuard, authGuard } from './guards/auth.guard';
 
@@ -28,6 +29,7 @@ export const routes: Routes = [
                 children: [
                     { path: 'usuarios', component: UsuariosComponent },
                     { path: 'veiculos', component: VeiculosComponent },
+                    { path: 'clientes', component: ClientesComponent },
 
                 ]
             }
@@ -46,6 +48,7 @@ export const routes: Routes = [
                 children: [
                     { path: 'usuarios', component: UsuariosComponent },
                     { path: 'veiculos', component: VeiculosComponent },
+                    { path: 'clientes', component: ClientesComponent },
 
                 ]
             }

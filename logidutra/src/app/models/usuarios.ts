@@ -5,6 +5,7 @@ export class usuario {
   idade!: number;
   role!: string;
   status?: string;
+  login!: string;
 
   constructor(
     id: number = 0,
@@ -12,7 +13,8 @@ export class usuario {
     senha?: string,
     idade: number = 0,
     role: string = '',
-    status?: string
+    status?: string,
+    login: string = ''
   ) {
     this.id = id;
     this.nome = nome;
@@ -20,9 +22,7 @@ export class usuario {
     this.idade = idade;
     this.role = role;
     this.status = status;
+    this.login = login;
   }
 
-  static padrao(): usuario {
-    return new usuario(1, 'admin', 'admin', 0, 'Admin', 'DISPONIVEL');
-  }
 }
